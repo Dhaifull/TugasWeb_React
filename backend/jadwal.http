@@ -1,0 +1,58 @@
+@baseUrl = http://localhost:3000
+@jadwalId = {{buatJadwal.response.body.$.id}}
+
+### Tambah jadwal
+# @name buatJadwal
+POST {{baseUrl}}/jadwal
+Content-Type: application/json
+
+{
+  "nama": "Kuliah Pemrograman Web",
+  "tanggal": "2026-12-01",
+  "jam": "09:00",
+  "kategori": "Kuliah",
+  "catatan": "Pertemuan di kelas"
+}
+
+### Ambil semua jadwal
+GET {{baseUrl}}/jadwal
+
+### Ambil satu jadwal
+GET {{baseUrl}}/jadwal/{{jadwalId}}
+
+### Ubah jadwal
+PATCH {{baseUrl}}/jadwal/{{jadwalId}}
+Content-Type: application/json
+
+{
+  "jam": "09:00",
+  "catatan": "Jam kuliah diperbarui"
+}
+
+### Uji konflik jadwal duplikat (jalankan sebelum hapus)
+POST {{baseUrl}}/jadwal
+Content-Type: application/json
+
+{
+  "nama": "Kuliah Pemrograman Web",
+  "tanggal": "2026-12-01",
+  "jam": "09:00",
+  "kategori": "Kuliah"
+}
+
+### Uji jadwal tidak ditemukan
+GET {{baseUrl}}/jadwal/999999
+
+### Uji validasi data
+POST {{baseUrl}}/jadwal
+Content-Type: application/json
+
+{
+  "nama": "A",
+  "tanggal": "bukan-tanggal",
+  "jam": "25:90",
+  "kategori": ""
+}
+
+### Hapus jadwal
+DELETE {{baseUrl}}/jadwal/{{jadwalId}}

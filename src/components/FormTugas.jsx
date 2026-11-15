@@ -1,11 +1,18 @@
 import { useState } from "react";
 
-function FormTugas({ onTambahTugas, kategori: daftarKategori, onTambahKategori }) {
-  const [nama, setNama] = useState("");
-  const [tanggal, setTanggal] = useState("");
-  const [jam, setJam] = useState("");
-  const [kategori, setKategori] = useState("");
-  const [catatan, setCatatan] = useState("");
+function FormTugas({
+  onTambahTugas,
+  onUpdateTugas,
+  jadwalEdit,
+  onBatalEdit,
+  kategori: daftarKategori,
+  onTambahKategori,
+}) {
+  const [nama, setNama] = useState(jadwalEdit?.nama || "");
+  const [tanggal, setTanggal] = useState(jadwalEdit?.tanggal || "");
+  const [jam, setJam] = useState(jadwalEdit?.jam || "");
+  const [kategori, setKategori] = useState(jadwalEdit?.kategori || "");
+  const [catatan, setCatatan] = useState(jadwalEdit?.catatan || "");
   const [tambahKategoriTerbuka, setTambahKategoriTerbuka] = useState(false);
   const [kategoriBaru, setKategoriBaru] = useState("");
   const [pesanKategori, setPesanKategori] = useState("");
@@ -36,19 +43,31 @@ function FormTugas({ onTambahTugas, kategori: daftarKategori, onTambahKategori }
     setKategori(e.target.value);
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
-    onTambahTugas({ id: Date.now(), nama: nama.trim(), tanggal, jam, kategori, catatan: catatan.trim() });
-    setNama("");
-    setTanggal("");
-    setJam("");
-    setKategori("");
-    setCatatan("");
+    const dataJadwal = {
+      nama: nama.trim(),
+      tanggal,
+      jam,
+      kategori,
+      catatan: catatan.trim(),
+    };
+    const berhasil = jadwalEdit
+      ? await onUpdateTugas(jadwalEdit.id, dataJadwal)
+      : await onTambahTugas(dataJadwal);
+
+    if (berhasil) {
+      setNama("");
+      setTanggal("");
+      setJam("");
+      setKategori("");
+      setCatatan("");
+    }
   }
 
   return (
     <section className="form-container">
-      <h3>Tambah Jadwal</h3>
+      <h3>{jadwalEdit ? "Ubah Jadwal" : "Tambah Jadwal"}</h3>
       <form onSubmit={handleSubmit}>
         <div className="form-group">
           <label htmlFor="nama">Nama Jadwal</label>
@@ -82,7 +101,8 @@ function FormTugas({ onTambahTugas, kategori: daftarKategori, onTambahKategori }
           <label htmlFor="catatan">Catatan <span>(opsional)</span></label>
           <textarea id="catatan" rows="4" placeholder="Tuliskan catatan tambahan di sini..." value={catatan} onChange={(e) => setCatatan(e.target.value)} />
         </div>
-        <button type="submit" className="btn-tambah">Simpan Jadwal</button>
+        <button type="submit" className="btn-tambah">{jadwalEdit ? "Simpan Perubahan" : "Simpan Jadwal"}</button>
+        {jadwalEdit && <button type="button" className="btn-batal-edit" onClick={onBatalEdit}>Batal Ubah</button>}
       </form>
     </section>
   );

@@ -118,6 +118,10 @@
 .btn-tambah:hover {
   background-color: #1d4ed8;
 }
+.btn-batal-edit { width: 100%; margin-top: 8px; padding: 9px 12px; border: 0; border-radius: 6px; color: #1d4ed8; background: #dbeafe; font: inherit; font-weight: 600; cursor: pointer; }
+.pesan-api { grid-column: 1 / -1; padding: 12px 14px; border: 1px solid #fecaca; border-radius: 6px; color: #991b1b; background: #fef2f2; }
+.pesan-api p { margin-bottom: 8px; }
+.pesan-api button { padding: 6px 10px; border: 0; border-radius: 5px; color: #fff; background: #b91c1c; font: inherit; cursor: pointer; }
 
 .form-group label span { color: #94a3b8; font-weight: 400; }
 .form-group textarea { resize: vertical; }

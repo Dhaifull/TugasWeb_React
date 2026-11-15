@@ -1,7 +1,7 @@
 import { useState } from "react";
 import KartuTugas from "./KartuTugas";
 
-function DaftarTugas({ daftarTugas, kategori: semuaKategori, onHapus, onDetail }) {
+function DaftarTugas({ daftarTugas, kategori: semuaKategori, onHapus, onDetail, onEdit }) {
   const [pencarian, setPencarian] = useState("");
   const [filterKategori, setFilterKategori] = useState("");
   const [urutanWaktu, setUrutanWaktu] = useState("terdekat");
@@ -51,7 +51,7 @@ function DaftarTugas({ daftarTugas, kategori: semuaKategori, onHapus, onDetail }
         </p>
       ) : (
         <div className="daftar-list">
-          {jadwalUrut.map((jadwal) => <KartuTugas key={jadwal.id} jadwal={jadwal} onHapus={onHapus} onDetail={onDetail} />)}
+          {jadwalUrut.map((jadwal) => <KartuTugas key={jadwal.id} jadwal={jadwal} onHapus={onHapus} onDetail={onDetail} onEdit={onEdit} />)}
         </div>
       )}
     </section>
