@@ -50,3 +50,24 @@ Backend berjalan di `http://localhost:3000`, sedangkan frontend Vite menampilkan
 Buka `backend/jadwal.http` di VS Code dengan ekstensi REST Client. Jalankan request satu per satu dari atas ke bawah. Request tersebut mencakup tambah, lihat semua, lihat detail, ubah, hapus, serta pemeriksaan validasi, jadwal duplikat, dan id yang tidak ditemukan. Simpan screenshot request dan response di `docs/tugas-9/`, misalnya `01-tambah.png`, `02-daftar.png`, `03-detail.png`, `04-ubah.png`, `05-hapus.png`, dan screenshot untuk dua error, sebelum mengumpulkan tugas.
 
 Screenshot tugas konsumsi API eksternal sebelumnya tersimpan di `docs/tugas-7/`.
+
+## Tugas 10 - PostgreSQL dan Prisma ORM
+
+Pada tahap ini, data Jadwal disimpan di PostgreSQL menggunakan Prisma ORM. Model `Jadwal` ada di `backend/prisma/schema.prisma`. `PrismaService` didaftarkan melalui `PrismaModule`, lalu dipakai oleh `JadwalService`; controller Tugas 9 tetap menggunakan endpoint yang sama. Operasi tambah, baca, ubah, dan hapus sekarang memakai Prisma Client, sehingga data tetap tersimpan setelah backend dimulai ulang.
+
+### Menyiapkan database lokal
+
+1. Jalankan PostgreSQL dan buat database bernama `dailyflow` melalui pgAdmin atau `psql`.
+2. Dari folder `backend`, salin `.env.example` menjadi `.env`, lalu ganti `YOUR_PASSWORD` dengan password PostgreSQL lokal Anda.
+3. Pasang dependensi dan jalankan migrasi pertama:
+
+```powershell
+npm.cmd install
+npx.cmd prisma migrate dev --name init
+```
+
+Migrasi membuat tabel `Jadwal` dari schema Prisma. Jangan masukkan file `.env` ke repository karena berisi kredensial lokal.
+
+Setelah migrasi selesai, jalankan backend dengan `npm.cmd run start:dev` dari folder `backend`, lalu frontend dengan `npm.cmd run dev` dari folder utama proyek. Backend tetap tersedia di `http://localhost:3000` dan frontend menggunakan alamat Vite yang ditampilkan di terminal.
+
+Lampirkan screenshot tahapan pembuatan database, hasil migrasi dan tabel, pengujian CRUD, serta tampilan aplikasi pada desktop dan mobile di `docs/screenshots/`.
