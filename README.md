@@ -71,3 +71,23 @@ Migrasi membuat tabel `Jadwal` dari schema Prisma. Jangan masukkan file `.env` k
 Setelah migrasi selesai, jalankan backend dengan `npm.cmd run start:dev` dari folder `backend`, lalu frontend dengan `npm.cmd run dev` dari folder utama proyek. Backend tetap tersedia di `http://localhost:3000` dan frontend menggunakan alamat Vite yang ditampilkan di terminal.
 
 Lampirkan screenshot tahapan pembuatan database, hasil migrasi dan tabel, pengujian CRUD, serta tampilan aplikasi pada desktop dan mobile di `docs/screenshots/`.
+
+## Pekan 11 - JWT Auth dan Keamanan Dasar
+
+Pekan ini DailyFlow memiliki registrasi dan login. Pengguna mendaftar dengan email dan password; backend menyimpan password dalam bentuk hash bcrypt pada kolom `password_hash` di tabel `users`. Login yang berhasil mengembalikan `accessToken` JWT. Frontend menyimpan token di `localStorage` dan mengirimkannya sebagai `Authorization: Bearer <token>` saat mengakses endpoint jadwal.
+
+Endpoint `POST /auth/register` dan `POST /auth/login` dapat diakses tanpa token. Seluruh endpoint `/jadwal` memakai `JwtAuthGuard`; tanpa token atau token yang tidak valid, backend mengembalikan HTTP 401. Pastikan secret `JWT_SECRET` di file `backend/.env` terisi dan jangan unggah file `.env` ke Git. `.env.example` hanya berisi contoh nilai.
+
+Saya menambahkan Helmet pada `backend/src/main.ts` untuk mengirim security header dasar. Untuk mengurangi risiko SQL injection, akses database di `JadwalService` dan `AuthService` menggunakan operasi Prisma Client seperti `findMany`, `findUnique`, `create`, dan `update`, bukan menyusun query SQL dari gabungan input pengguna.
+
+### Uji manual dan bukti screenshot Pekan 11
+
+Jalankan PostgreSQL, backend dari folder `backend` (`npm.cmd run start:dev`), lalu frontend dari folder proyek (`npm.cmd run dev`). Gunakan Postman untuk mengambil bukti berikut:
+
+1. Daftarkan pengguna melalui `POST http://localhost:3000/auth/register` dengan JSON `{"email":"nama@example.com","password":"password123"}`.
+2. `POST http://localhost:3000/auth/login` dengan email dan password yang sama; screenshot response berisi `accessToken`.
+3. `GET http://localhost:3000/jadwal` tanpa Authorization; screenshot status `401`.
+4. Ulangi `GET /jadwal` setelah memilih Authorization > Bearer Token dan menempelkan access token; screenshot header/token dan response berhasil.
+5. Di pgAdmin, buka tabel `users` lalu tampilkan kolom `password_hash`; screenshot yang menunjukkan nilainya berupa hash, bukan password pendaftaran. Pada Postman, sertakan pula bagian Headers yang memperlihatkan security header dari Helmet (bisa satu screenshot bersama request berhasil).
+
+Di dokumen pengumpulan PDF/Word, sertakan link repository, bukti-bukti yang diminta soal, serta penjelasan singkat di atas (maksimal satu halaman). Jangan menampilkan secret JWT atau password PostgreSQL pada screenshot.

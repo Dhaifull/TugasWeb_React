@@ -7,12 +7,15 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  UseGuards,
 } from '@nestjs/common';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CreateJadwalDto } from './dto/create-jadwal.dto';
 import { UpdateJadwalDto } from './dto/update-jadwal.dto';
 import { JadwalService } from './jadwal.service';
 
 @Controller('jadwal')
+@UseGuards(JwtAuthGuard)
 export class JadwalController {
   constructor(private readonly jadwalService: JadwalService) {}
 

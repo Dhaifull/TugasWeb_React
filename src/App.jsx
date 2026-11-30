@@ -4,16 +4,19 @@ import RingkasanTugas from "./components/RingkasanTugas";
 import FormTugas from "./components/FormTugas";
 import DaftarTugas from "./components/DaftarTugas";
 import AktivitasApi from "./components/AktivitasApi";
+import FormAuth from "./components/FormAuth";
 import "./App.css";
 
 const API_JADWAL = "http://localhost:3000/jadwal";
 const kategoriBawaan = ["Kuliah", "Tugas", "Pribadi"];
 
 async function requestJadwal(path = "", options = {}) {
+  const token = localStorage.getItem("dailyflow-token");
   const response = await fetch(`${API_JADWAL}${path}`, {
     ...options,
     headers: {
       "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...options.headers,
     },
   });
@@ -30,6 +33,7 @@ async function requestJadwal(path = "", options = {}) {
 }
 
 function App() {
+  const [token, setToken] = useState(() => localStorage.getItem("dailyflow-token"));
   const [daftarTugas, setDaftarTugas] = useState([]);
   const [jadwalDetail, setJadwalDetail] = useState(null);
   const [jadwalEdit, setJadwalEdit] = useState(null);
@@ -57,6 +61,11 @@ function App() {
   }
 
   useEffect(() => {
+    if (!token) {
+      setSedangMemuat(false);
+      setDaftarTugas([]);
+      return;
+    }
     let komponenAktif = true;
     requestJadwal()
       .then((jadwal) => {
@@ -72,7 +81,12 @@ function App() {
     return () => {
       komponenAktif = false;
     };
-  }, []);
+  }, [token]);
+
+  function handleLogin(accessToken) {
+    localStorage.setItem("dailyflow-token", accessToken);
+    setToken(accessToken);
+  }
 
   useEffect(() => {
     localStorage.setItem("dailyflow-kategori", JSON.stringify(kategoriTambahan));
@@ -150,8 +164,12 @@ function App() {
   return (
     <div className="app-container">
       <Header />
-      <RingkasanTugas totalTugas={daftarTugas.length} />
+      {token && <RingkasanTugas totalTugas={daftarTugas.length} />}
       <main className="main-content">
+        {!token ? (
+          <FormAuth onLogin={handleLogin} />
+        ) : (
+          <>
         {pesanApi && (
           <div className="pesan-api" role="alert">
             <p>{pesanApi}</p>
@@ -180,8 +198,10 @@ function App() {
             />
           </>
         )}
+          </>
+        )}
       </main>
-      <AktivitasApi />
+      {token && <AktivitasApi />}
       {jadwalDetail && (
         <div className="modal-backdrop" onClick={() => setJadwalDetail(null)}>
           <section
