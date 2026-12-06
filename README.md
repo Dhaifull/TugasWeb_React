@@ -91,3 +91,45 @@ Jalankan PostgreSQL, backend dari folder `backend` (`npm.cmd run start:dev`), la
 5. Di pgAdmin, buka tabel `users` lalu tampilkan kolom `password_hash`; screenshot yang menunjukkan nilainya berupa hash, bukan password pendaftaran. Pada Postman, sertakan pula bagian Headers yang memperlihatkan security header dari Helmet (bisa satu screenshot bersama request berhasil).
 
 Di dokumen pengumpulan PDF/Word, sertakan link repository, bukti-bukti yang diminta soal, serta penjelasan singkat di atas (maksimal satu halaman). Jangan menampilkan secret JWT atau password PostgreSQL pada screenshot.
+
+## Pekan 12 - Testing dan Optimisasi Performa
+
+### Fungsi dan kontrak
+
+Unit test frontend berada di `src/utils/jadwal.test.js`. Tiga fungsi JavaScript murni yang diuji:
+
+1. `filterJadwal`: mencari nama tanpa membedakan huruf besar/kecil, memangkas spasi pencarian, dan dapat membatasi hasil berdasarkan kategori. Jika input daftar bukan array, hasilnya array kosong.
+2. `urutkanJadwal`: mengurutkan jadwal berdasarkan tanggal dan jam dari terdekat atau terlama, serta tidak mengubah urutan array masukan.
+3. `formatTanggal`: mengubah tanggal ISO yang valid ke format tanggal Bahasa Indonesia dan mengembalikan `Tanggal tidak valid` untuk input yang salah.
+
+Masing-masing fungsi memiliki tiga test memakai pola Arrange-Act-Assert. Jalankan dengan:
+
+```powershell
+npm.cmd test
+```
+
+Hasil terakhir: **9 test lulus, 0 gagal**. Untuk membuat report visual hasil test, jalankan `npm.cmd run test:report`. Screenshot report ada di `docs/screenshots/tugas-12/hasil-unit-test.png`.
+
+### Optimisasi yang diterapkan
+
+- Pencarian nama jadwal memakai debounce 300 ms agar filter tidak dihitung ulang untuk setiap ketikan.
+- `useMemo` menyimpan hasil pilihan kategori dan daftar yang sudah difilter/diurutkan sampai data atau pilihan filter berubah.
+
+Perubahan ini mengurangi pekerjaan berulang saat mencari dan menyaring daftar yang panjang. Optimisasi berfokus pada interaksi daftar jadwal, bukan tampilan login saat halaman pertama kali dibuka.
+
+### Audit Lighthouse
+
+Audit dilakukan pada build production lokal, untuk preset mobile dan desktop, sebelum serta setelah optimisasi. Temuan Lighthouse sebelum perubahan: render-blocking request dengan estimasi penghematan **160 ms** dan network dependency tree yang menyarankan agar rantai request penting dipersingkat. Setelah perubahan, insight render-blocking masih ada dengan estimasi **150 ms**; tidak ada perubahan pada rantai request utama.
+
+| Audit | Sebelum | Sesudah |
+| --- | ---: | ---: |
+| Skor Performance mobile | 100 | 100 |
+| Skor Performance desktop | 100 | 100 |
+| First Contentful Paint mobile | 0,8 dtk | 0,8 dtk |
+| Largest Contentful Paint mobile | 0,8 dtk | 0,8 dtk |
+| Total Blocking Time | 0 ms | 0 ms |
+| Cumulative Layout Shift | 0 | 0 |
+
+Skor awal sudah maksimum dan halaman yang diaudit adalah halaman login, sehingga optimisasi pencarian daftar tidak mengubah skor muat awal. Dampaknya ada saat pengguna mengetik dan saat daftar jadwal lebih banyak: pencarian ditunda sebentar dan hasil filter/urut tidak dihitung ulang pada render yang tidak terkait.
+
+Screenshot report Lighthouse sebelum/sesudah dan tampilan aplikasi desktop/mobile tersedia di `docs/screenshots/tugas-12/`.

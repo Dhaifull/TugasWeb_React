@@ -1,18 +1,27 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import KartuTugas from "./KartuTugas";
+import { filterJadwal, urutkanJadwal } from "../utils/jadwal";
 
 function DaftarTugas({ daftarTugas, kategori: semuaKategori, onHapus, onDetail, onEdit }) {
   const [pencarian, setPencarian] = useState("");
+  const [pencarianTertunda, setPencarianTertunda] = useState("");
   const [filterKategori, setFilterKategori] = useState("");
   const [urutanWaktu, setUrutanWaktu] = useState("terdekat");
-  const kategoriJadwal = [...new Set([...semuaKategori, ...daftarTugas.map((jadwal) => jadwal.kategori)])].sort((a, b) => a.localeCompare(b, "id-ID"));
-  const jadwalUrut = [...daftarTugas]
-    .filter((jadwal) => jadwal.nama.toLocaleLowerCase("id-ID").includes(pencarian.trim().toLocaleLowerCase("id-ID")))
-    .filter((jadwal) => !filterKategori || jadwal.kategori === filterKategori)
-    .sort((a, b) => {
-      const perbandingan = `${a.tanggal} ${a.jam}`.localeCompare(`${b.tanggal} ${b.jam}`);
-      return urutanWaktu === "terdekat" ? perbandingan : -perbandingan;
-    });
+
+  useEffect(() => {
+    const timer = setTimeout(() => setPencarianTertunda(pencarian), 300);
+    return () => clearTimeout(timer);
+  }, [pencarian]);
+
+  const kategoriJadwal = useMemo(
+    () => [...new Set([...semuaKategori, ...daftarTugas.map((jadwal) => jadwal.kategori)])].sort((a, b) => a.localeCompare(b, "id-ID")),
+    [semuaKategori, daftarTugas],
+  );
+
+  const jadwalUrut = useMemo(() => {
+    const hasilFilter = filterJadwal(daftarTugas, pencarianTertunda, filterKategori);
+    return urutkanJadwal(hasilFilter, urutanWaktu);
+  }, [daftarTugas, pencarianTertunda, filterKategori, urutanWaktu]);
 
   return (
     <section className="daftar-container">
@@ -25,7 +34,7 @@ function DaftarTugas({ daftarTugas, kategori: semuaKategori, onHapus, onDetail, 
             type="search"
             placeholder="Ketik nama jadwal..."
             value={pencarian}
-            onChange={(e) => setPencarian(e.target.value)}
+              onChange={(e) => setPencarian(e.target.value)}
           />
         </div>
         <div className="filter-selectors">

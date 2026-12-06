@@ -5,6 +5,7 @@ import FormTugas from "./components/FormTugas";
 import DaftarTugas from "./components/DaftarTugas";
 import AktivitasApi from "./components/AktivitasApi";
 import FormAuth from "./components/FormAuth";
+import { formatTanggal } from "./utils/jadwal";
 import "./App.css";
 
 const API_JADWAL = "http://localhost:3000/jadwal";
@@ -153,13 +154,7 @@ function App() {
     return true;
   }
 
-  const dateDetail =
-    jadwalDetail &&
-    new Date(`${jadwalDetail.tanggal}T00:00:00`).toLocaleDateString("id-ID", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    });
+  const dateDetail = jadwalDetail && formatTanggal(jadwalDetail.tanggal);
 
   return (
     <div className="app-container">

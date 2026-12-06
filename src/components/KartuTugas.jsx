@@ -1,5 +1,7 @@
+import { formatTanggal } from "../utils/jadwal";
+
 function KartuTugas({ jadwal, onHapus, onDetail, onEdit }) {
-  const date = new Date(`${jadwal.tanggal}T00:00:00`).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+  const date = formatTanggal(jadwal.tanggal);
 
   return (
     <article className="kartu-tugas">
