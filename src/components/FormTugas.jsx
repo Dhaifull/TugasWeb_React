@@ -7,6 +7,7 @@ function FormTugas({
   onBatalEdit,
   kategori: daftarKategori,
   onTambahKategori,
+  onBuatDraftAi,
 }) {
   const [nama, setNama] = useState(jadwalEdit?.nama || "");
   const [tanggal, setTanggal] = useState(jadwalEdit?.tanggal || "");
@@ -16,6 +17,27 @@ function FormTugas({
   const [tambahKategoriTerbuka, setTambahKategoriTerbuka] = useState(false);
   const [kategoriBaru, setKategoriBaru] = useState("");
   const [pesanKategori, setPesanKategori] = useState("");
+  const [teksAi, setTeksAi] = useState("");
+  const [pesanAi, setPesanAi] = useState("");
+  const [aiMemuat, setAiMemuat] = useState(false);
+
+  async function buatDraftAi() {
+    setPesanAi("");
+    setAiMemuat(true);
+    try {
+      const draft = await onBuatDraftAi(teksAi);
+      setNama(draft.nama || "");
+      setTanggal(draft.tanggal || "");
+      setJam(draft.jam || "");
+      setKategori(draft.kategori || "Pribadi");
+      setCatatan(draft.catatan || "");
+      setPesanAi("Draft terisi. Periksa kembali, lalu simpan jadwal jika sudah benar.");
+    } catch (error) {
+      setPesanAi(error.message || "Draft belum bisa dibuat. Coba lagi nanti.");
+    } finally {
+      setAiMemuat(false);
+    }
+  }
 
   function simpanKategori() {
     const namaKategori = kategoriBaru.trim();
@@ -62,6 +84,8 @@ function FormTugas({
       setJam("");
       setKategori("");
       setCatatan("");
+      setTeksAi("");
+      setPesanAi("");
     }
   }
 
@@ -69,6 +93,24 @@ function FormTugas({
     <section className="form-container">
       <h3>{jadwalEdit ? "Ubah Jadwal" : "Tambah Jadwal"}</h3>
       <form onSubmit={handleSubmit}>
+        {!jadwalEdit && (
+          <div className="form-group ai-draft-group">
+            <label htmlFor="teks-ai">Buat draft jadwal dengan AI</label>
+            <textarea
+              id="teks-ai"
+              rows="2"
+              maxLength="500"
+              placeholder="Contoh: Kuliah pemrograman web hari Senin pukul 09.00"
+              value={teksAi}
+              onChange={(e) => setTeksAi(e.target.value)}
+            />
+            <button type="button" className="btn-ai" onClick={buatDraftAi} disabled={aiMemuat || teksAi.trim().length < 5}>
+              {aiMemuat ? "Membuat draft..." : "Buat Draft"}
+            </button>
+            <small>AI hanya mengisi form. Periksa hasilnya dan tekan Simpan Jadwal untuk menyimpan.</small>
+            {pesanAi && <small className="pesan-ai-draft" role="status">{pesanAi}</small>}
+          </div>
+        )}
         <div className="form-group">
           <label htmlFor="nama">Nama Jadwal</label>
           <input id="nama" type="text" placeholder="Contoh: Kuliah Pemrograman Web" value={nama} onChange={(e) => setNama(e.target.value)} required />

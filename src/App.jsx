@@ -108,6 +108,26 @@ function App() {
     }
   }
 
+  async function handleBuatDraftAi(teks) {
+    const tokenAktif = localStorage.getItem("dailyflow-token");
+    const response = await fetch("http://localhost:3000/ai/jadwal", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(tokenAktif ? { Authorization: `Bearer ${tokenAktif}` } : {}),
+      },
+      body: JSON.stringify({ teks }),
+    });
+    const data = await response.json().catch(() => null);
+    if (!response.ok) {
+      const pesan = Array.isArray(data?.message)
+        ? data.message.join(" ")
+        : data?.message || "Draft belum bisa dibuat. Coba lagi nanti.";
+      throw new Error(pesan);
+    }
+    return data.draft;
+  }
+
   async function handleUpdateTugas(id, perubahan) {
     setPesanApi("");
     try {
@@ -183,6 +203,7 @@ function App() {
               onBatalEdit={() => setJadwalEdit(null)}
               kategori={[...kategoriBawaan, ...kategoriTambahan]}
               onTambahKategori={handleTambahKategori}
+              onBuatDraftAi={handleBuatDraftAi}
             />
             <DaftarTugas
               daftarTugas={daftarTugas}

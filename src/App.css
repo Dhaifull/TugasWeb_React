@@ -139,6 +139,11 @@
 .btn-simpan-kategori { color: white; background: #2563eb; border-color: #2563eb; }
 .btn-batal-kategori { color: #475569; background: #f1f5f9; border-color: #cbd5e1; }
 .pesan-kategori { display: block; margin-top: 5px; color: #b91c1c; }
+.ai-draft-group { padding: 12px; border: 1px solid #dbeafe; border-radius: 6px; background: #f8fbff; }
+.ai-draft-group small { display: block; margin-top: 6px; color: #64748b; }
+.btn-ai { align-self: flex-start; margin-top: 8px; padding: 8px 12px; border: 0; border-radius: 6px; color: #fff; background: #4f46e5; font: inherit; cursor: pointer; }
+.btn-ai:disabled { opacity: .55; cursor: not-allowed; }
+.pesan-ai-draft { color: #334155 !important; }
 
 .daftar-list {
   display: flex;

@@ -133,3 +133,9 @@ Audit dilakukan pada build production lokal, untuk preset mobile dan desktop, se
 Skor awal sudah maksimum dan halaman yang diaudit adalah halaman login, sehingga optimisasi pencarian daftar tidak mengubah skor muat awal. Dampaknya ada saat pengguna mengetik dan saat daftar jadwal lebih banyak: pencarian ditunda sebentar dan hasil filter/urut tidak dihitung ulang pada render yang tidak terkait.
 
 Screenshot report Lighthouse sebelum/sesudah dan tampilan aplikasi desktop/mobile tersedia di `docs/screenshots/tugas-12/`.
+
+## Tugas 13 - Integrasi AI
+
+Fitur **Buat Draft** mengubah keterangan singkat menjadi draft jadwal melalui endpoint backend `POST /ai/jadwal`. Kunci Gemini hanya disimpan di `backend/.env` dengan nama `GOOGLE_AI_API_KEY`; jangan masukkan nilai kunci ke repository. Setelah menambahkan atau mengosongkan key untuk pengujian error, mulai ulang backend. Endpoint AI memerlukan login, dan draft harus diperiksa lalu disimpan sendiri melalui tombol **Simpan Jadwal**.
+
+Rancangan dan jawaban laporan ada di `docs/tugas-13/`. Screenshot bukti dan PDF gabungan pengumpulan ada di `docs/tugas-13/screenshots/` dan `output/pdf/Tugas-13-Laporan-dan-Bukti.pdf`.
