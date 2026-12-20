@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { API_BASE_URL } from '../utils/api';
+
+const API_AUTH = 'http://localhost:3000/auth';
 
 function FormAuth({ onLogin }) {
   const [mode, setMode] = useState('login');
@@ -13,7 +14,7 @@ function FormAuth({ onLogin }) {
     setPesan('');
     setMemproses(true);
     try {
-      const response = await fetch(`${API_BASE_URL}/auth/${mode}`, {
+      const response = await fetch(`${API_AUTH}/${mode}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),

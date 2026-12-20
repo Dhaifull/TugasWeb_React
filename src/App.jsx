@@ -6,10 +6,9 @@ import DaftarTugas from "./components/DaftarTugas";
 import AktivitasApi from "./components/AktivitasApi";
 import FormAuth from "./components/FormAuth";
 import { formatTanggal } from "./utils/jadwal";
-import { API_BASE_URL } from "./utils/api";
 import "./App.css";
 
-const API_JADWAL = `${API_BASE_URL}/jadwal`;
+const API_JADWAL = "http://localhost:3000/jadwal";
 const kategoriBawaan = ["Kuliah", "Tugas", "Pribadi"];
 
 async function requestJadwal(path = "", options = {}) {
@@ -111,7 +110,7 @@ function App() {
 
   async function handleBuatDraftAi(teks) {
     const tokenAktif = localStorage.getItem("dailyflow-token");
-    const response = await fetch(`${API_BASE_URL}/ai/jadwal`, {
+    const response = await fetch("http://localhost:3000/ai/jadwal", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
