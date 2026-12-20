@@ -10,7 +10,11 @@ async function bootstrap() {
   }
   const app = await NestFactory.create(AppModule);
   app.use(helmet());
-  app.enableCors();
+  const allowedOrigins = (process.env.FRONTEND_URL ?? 'http://localhost:5173')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+  app.enableCors({ origin: allowedOrigins });
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,

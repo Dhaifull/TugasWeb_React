@@ -139,3 +139,7 @@ Screenshot report Lighthouse sebelum/sesudah dan tampilan aplikasi desktop/mobil
 Fitur **Buat Draft** mengubah keterangan singkat menjadi draft jadwal melalui endpoint backend `POST /ai/jadwal`. Kunci Gemini hanya disimpan di `backend/.env` dengan nama `GOOGLE_AI_API_KEY`; jangan masukkan nilai kunci ke repository. Setelah menambahkan atau mengosongkan key untuk pengujian error, mulai ulang backend. Endpoint AI memerlukan login, dan draft harus diperiksa lalu disimpan sendiri melalui tombol **Simpan Jadwal**.
 
 Rancangan dan jawaban laporan ada di `docs/tugas-13/`. Screenshot bukti dan PDF gabungan pengumpulan ada di `docs/tugas-13/screenshots/` dan `output/pdf/Tugas-13-Laporan-dan-Bukti.pdf`.
+
+## Tugas 14 - Deployment full-stack
+
+URL API frontend dibaca dari `VITE_API_URL` dan origin CORS backend dari `FRONTEND_URL`. Audit hard-coded config dan rencana deployment ada di `docs/tugas-14/`. Untuk database production, gunakan PostgreSQL managed dan terapkan migrasi tersimpan dengan `npx prisma migrate deploy`.
